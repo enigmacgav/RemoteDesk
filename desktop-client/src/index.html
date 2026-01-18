@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RemoteDesk</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="logo">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+          <rect width="32" height="32" rx="8" fill="url(#gradient)" />
+          <path d="M8 12h16M8 16h16M8 20h10" stroke="white" stroke-width="2" stroke-linecap="round" />
+          <defs>
+            <linearGradient id="gradient" x1="0" y1="0" x2="32" y2="32">
+              <stop offset="0%" stop-color="#667eea" />
+              <stop offset="100%" stop-color="#764ba2" />
+            </linearGradient>
+          </defs>
+        </svg>
+        <h1>RemoteDesk</h1>
+      </div>
+      <div class="connection-status">
+        <span class="status-indicator" id="statusIndicator"></span>
+        <span id="statusText">Desconectado</span>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Welcome Screen -->
+      <div id="welcomeScreen" class="screen active">
+        <div class="welcome-content">
+          <h2>Bienvenido a RemoteDesk</h2>
+          <p>Controla computadoras de forma remota de manera segura y gratuita</p>
+
+          <div class="action-cards">
+            <div class="card" id="hostCard">
+              <div class="card-icon">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                  <rect x="2" y="3" width="20" height="14" rx="2" stroke-width="2" />
+                  <line x1="8" y1="21" x2="16" y2="21" stroke-width="2" stroke-linecap="round" />
+                  <line x1="12" y1="17" x2="12" y2="21" stroke-width="2" stroke-linecap="round" />
+                </svg>
+              </div>
+              <h3>Compartir mi pantalla</h3>
+              <p>Permite que alguien controle esta computadora</p>
+              <button class="btn btn-primary" id="btnHost">Iniciar sesión</button>
+            </div>
+
+            <div class="card" id="guestCard">
+              <div class="card-icon">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                  <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" stroke-width="2" stroke-linecap="round" />
+                  <path d="M13.73 21a2 2 0 0 1-3.46 0" stroke-width="2" stroke-linecap="round" />
+                </svg>
+              </div>
+              <h3>Conectar a otra PC</h3>
+              <p>Controla una computadora remota</p>
+              <button class="btn btn-secondary" id="btnGuest">Conectar</button>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <label for="serverUrl">Servidor de señalización:</label>
+            <input type="text" id="serverUrl" placeholder="ws://localhost:9876" value="ws://localhost:9876">
+          </div>
+        </div>
+      </div>
+
+      <!-- Host Screen -->
+      <div id="hostScreen" class="screen">
+        <div class="host-content">
+          <h2>Compartiendo tu pantalla</h2>
+
+          <div class="access-code-display">
+            <label>Código de acceso:</label>
+            <div class="code-box">
+              <span id="accessCode">---·---·---</span>
+              <button class="btn-icon" id="btnCopyCode" title="Copiar código">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                  <rect x="9" y="9" width="13" height="13" rx="2" stroke-width="2" />
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" stroke-width="2" />
+                </svg>
+              </button>
+            </div>
+            <p class="help-text">Comparte este código con la persona que quieres que se conecte</p>
+          </div>
+
+          <div class="connection-info">
+            <div class="info-item">
+              <span class="label">Estado:</span>
+              <span id="hostStatus">Esperando conexión...</span>
+            </div>
+            <div class="info-item">
+              <span class="label">Pantalla compartida:</span>
+              <span id="sharedScreen">Ninguna</span>
+            </div>
+          </div>
+
+          <div class="screen-selector" id="screenSelector" style="display: none;">
+            <h3>Selecciona qué compartir:</h3>
+            <div id="sourceList" class="source-list"></div>
+          </div>
+
+          <div class="actions">
+            <button class="btn btn-danger" id="btnEndHost">Finalizar sesión</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Guest Screen -->
+      <div id="guestScreen" class="screen">
+        <div class="guest-content">
+          <div id="guestConnect" class="guest-connect">
+            <h2>Conectar a computadora remota</h2>
+
+            <div class="input-group">
+              <label for="inputAccessCode">Ingresa el código de acceso:</label>
+              <input type="text" id="inputAccessCode" placeholder="123-456-789" maxlength="11" autocomplete="off">
+            </div>
+
+            <div class="actions">
+              <button class="btn btn-primary" id="btnConnect">Conectar</button>
+              <button class="btn btn-secondary" id="btnCancelGuest">Cancelar</button>
+            </div>
+          </div>
+
+          <div id="guestViewer" class="guest-viewer" style="display: none;">
+            <div class="viewer-header">
+              <span id="guestStatus">Conectado</span>
+              <div class="viewer-controls">
+                <button class="btn-icon" id="btnFullscreen" title="Pantalla completa">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path
+                      d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"
+                      stroke-width="2" stroke-linecap="round" />
+                  </svg>
+                </button>
+                <button class="btn btn-danger btn-sm" id="btnDisconnect">Desconectar</button>
+              </div>
+            </div>
+
+            <div class="video-container">
+              <video id="remoteVideo" autoplay playsinline></video>
+              <div class="video-overlay" id="videoOverlay">
+                <p>Conectando...</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Toast Notifications -->
+    <div id="toastContainer" class="toast-container"></div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="modules/SignalingClient.js"></script>
+  <script src="modules/WebRTCManager.js"></script>
+  <script src="modules/ScreenCapture.js"></script>
+  <script src="modules/RemoteControl.js"></script>
+  <script src="modules/ClipboardSync.js"></script>
+  <script src="modules/FileTransfer.js"></script>
+  <script src="renderer.js"></script>
+</body>
+
+</html>
